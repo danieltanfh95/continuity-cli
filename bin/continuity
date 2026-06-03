@@ -1,0 +1,14 @@
+#!/usr/bin/env bb
+;; continuity — parent dispatcher for the continuity-* plugin family.
+;;
+;; Routes one of:
+;;   continuity install --include <names>   built-in installer subcommand
+;;   continuity <plugin> [args...]          PATH-based plugin discovery
+;;     (spawns `continuity-<plugin>` on PATH; stdio inherited)
+;;   continuity --version | --help
+;;
+;; The dispatcher loads under both babashka (the install-ergonomic surface,
+;; used by install.sh / the Homebrew formula) and JVM Clojure (for
+;; development).
+(require '[continuity-cli.dispatch :as d])
+(System/exit (apply d/main *command-line-args*))

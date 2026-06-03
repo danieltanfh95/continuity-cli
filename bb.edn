@@ -1,0 +1,19 @@
+{:paths ["src" "resources"]
+ :min-bb-version "1.3.0"
+
+ :tasks
+ {;; The parent dispatcher. Routes `continuity <plugin> [args...]` either to
+  ;; the built-in `install` subcommand or to a `continuity-<plugin>` binary
+  ;; on PATH. Invoked as `bb continuity <args>` in-repo, or `continuity
+  ;; <args>` once installed (see install.sh / Formula/continuity.rb).
+  continuity {:doc "Run the continuity dispatcher (see `bb continuity --help`)"
+              :requires ([continuity-cli.dispatch])
+              :task (System/exit (apply continuity-cli.dispatch/main *command-line-args*))}
+
+  ;; Test suite — delegates to kaocha on the JVM side.
+  test {:doc "Run the kaocha test suite"
+        :task (clojure "-M:test")}
+
+  ;; Linter.
+  lint {:doc "Run clj-kondo over src + test"
+        :task (clojure "-M:lint")}}}

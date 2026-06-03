@@ -1,0 +1,13 @@
+.clj-kondo
+.claude
+.plans
+.replsh
+.internal
+.cpcache
+.lsp
+.nrepl-port
+target
+*.log
+.DS_Store
+.idea
+.vscode
