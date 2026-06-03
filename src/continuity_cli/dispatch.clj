@@ -105,7 +105,7 @@
 
 (defn main
   "Entry point. Returns an integer exit code; does NOT call System/exit
-  itself (callers — bin/continuity, tests — make that decision)."
+  itself (callers — `-main`, tests — make that decision)."
   [& argv]
   (let [args (vec argv)
         a0   (first args)]
@@ -127,3 +127,9 @@
               (println "")
               (println help-text))
             2)))))
+
+(defn -main
+  "CLI-side entry resolved by `bb -m continuity-cli.dispatch`. Wraps
+  `main` with `System/exit` so non-zero exit codes propagate."
+  [& argv]
+  (System/exit (apply main argv)))

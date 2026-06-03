@@ -1,14 +1,32 @@
-#!/usr/bin/env bb
-;; continuity — parent dispatcher for the continuity-* plugin family.
-;;
-;; Routes one of:
-;;   continuity install --include <names>   built-in installer subcommand
-;;   continuity <plugin> [args...]          PATH-based plugin discovery
-;;     (spawns `continuity-<plugin>` on PATH; stdio inherited)
-;;   continuity --version | --help
-;;
-;; The dispatcher loads under both babashka (the install-ergonomic surface,
-;; used by install.sh / the Homebrew formula) and JVM Clojure (for
-;; development).
-(require '[continuity-cli.dispatch :as d])
-(System/exit (apply d/main *command-line-args*))
+#!/usr/bin/env bash
+# continuity — parent dispatcher for the continuity-* plugin family.
+#
+# Routes one of:
+#   continuity install --include <names>   built-in installer subcommand
+#   continuity <plugin> [args...]          PATH-based plugin discovery
+#     (spawns `continuity-<plugin>` on PATH; stdio inherited)
+#   continuity --version | --help
+#
+# This wrapper resolves the repo root from the script's own location
+# so the symlink-from-anywhere case works (e.g. dev symlinks into
+# ~/.local/bin without going through install.sh). The install.sh and
+# Homebrew formula also generate a shim that sets the install dir
+# explicitly; both paths end up at the same `bb -m
+# continuity-cli.dispatch` invocation.
+set -euo pipefail
+
+# Follow symlinks to find the actual script directory.
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+SCRIPT_DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+# The install.sh-generated shim sets CONTINUITY_INSTALL_DIR; honour it
+# if present, otherwise use the resolved repo root.
+INSTALL_DIR="${CONTINUITY_INSTALL_DIR:-$REPO_ROOT}"
+
+exec bb --config "${INSTALL_DIR}/bb.edn" -m continuity-cli.dispatch "$@"
